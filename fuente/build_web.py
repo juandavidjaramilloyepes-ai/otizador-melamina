@@ -7,7 +7,7 @@ def rep(a,b):
     global s
     assert s.count(a)==1,a; s=s.replace(a,b)
 rep('Toma una foto del mueble, de un plano a mano o de una lista de medidas. Claude propone el despiece con cantos, o mides tú sobre la foto.',
-    'Toma una foto del mueble o del plano y mide sobre ella marcando primero algo de medida conocida.')
+    'Para pasar un despiece escrito a mano, sin costo: abre la foto con <b>Google Lens</b> (Android) o <b>Texto en vivo</b> (iPhone), copia el texto y pégalo en Piezas › Escribir despiece rápido. También puedes dictarlo con el micrófono del teclado. Aquí abajo puedes medir sobre una foto.')
 i=s.index('  <p class="note">Listas a mano:');j=s.index('</p>',i)+5;s=s[:i]+s[j:]
 rep("<h1>Foto del mueble</h1>","<h1>Medir con foto</h1>")
 rep("if(!C||!C.use){$('aiNo').hidden=false;return}","if(!C||!C.use){return}")
@@ -36,7 +36,7 @@ open(os.path.join(out,'index.html'),'w').write(s)
 json.dump({"name":"Cotizador Melamina","short_name":"Cotizador","description":"Presupuestos de muebles en melamina: piezas, cantos, plano de corte y precio.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#ffffff","theme_color":"#17181a","lang":"es",
  "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]},
  open(os.path.join(out,'manifest.webmanifest'),'w'),ensure_ascii=False,indent=1)
-open(os.path.join(out,'sw.js'),'w').write('''const V='cotizador-v1';
+open(os.path.join(out,'sw.js'),'w').write('''const V='cotizador-v2';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

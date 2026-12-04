@@ -143,7 +143,7 @@ section[hidden]{display:none}
   </div>
   <h2>Escribir despiece rápido</h2>
   <div class="panel">
-    <p class="note" style="margin-top:0">Un renglón por pieza: <b>cantidad = largo x ancho</b>, luego <b>L</b> o <b>LL</b> (cantos largos), <b>A</b> o <b>AA</b> (cantos cortos), <b>R</b> si es rígido (si no, flexible), <b>P2</b> para 2 perforaciones. Lo demás queda como nota.</p>
+    <p class="note" style="margin-top:0"><b>Puedes dictar:</b> toca el micrófono del teclado y di por ejemplo "cuatro igual 200 por 50, un largo, dos cortos, rígido. Siguiente…". <b>O pegar</b> el texto copiado de la foto con Google Lens o Texto en vivo del iPhone. Si lo escribes: un renglón por pieza: <b>cantidad = largo x ancho</b>, luego <b>L</b> o <b>LL</b> (cantos largos), <b>A</b> o <b>AA</b> (cantos cortos), <b>R</b> si es rígido (si no, flexible), <b>P2</b> para 2 perforaciones. Lo demás queda como nota.</p>
     <textarea id="qIn" rows="6" placeholder="4=200x50 L&#10;1=198.5x9 LL&#10;1=177.5x50 L AA&#10;2=38.8x7 LL AA R&#10;1=39.5x16.5 LL AA R P2"></textarea>
     <div class="row" style="margin-top:10px"><button class="pri" id="bQ">Agregar estas piezas</button><span class="note" id="qMsg"></span></div>
   </div>
@@ -154,7 +154,7 @@ section[hidden]{display:none}
 <!-- FOTO -->
 <section id="t-foto" hidden>
   <h1>Medir con foto</h1>
-  <p class="lead">Toma una foto del mueble o del plano y mide sobre ella marcando primero algo de medida conocida.</p>
+  <p class="lead">Para pasar un despiece escrito a mano, sin costo: abre la foto con <b>Google Lens</b> (Android) o <b>Texto en vivo</b> (iPhone), copia el texto y pégalo en Piezas › Escribir despiece rápido. También puedes dictarlo con el micrófono del teclado. Aquí abajo puedes medir sobre una foto.</p>
   <div class="panel">
     <div class="row">
       <span class="btn file dark">Tomar o elegir foto<input type="file" id="fIn" accept="image/*" capture="environment" multiple></span>
@@ -657,7 +657,30 @@ function parseQuick(txt,mat){const out=[],bad=[];
     const k=rig?'G':'D';
     out.push({id:uid(),n:'Pieza '+fcm(l)+'×'+fcm(a),l,a,q:Math.max(1,q),m:mat,v:true,nt:notes.join(' '),e:{L1:nl>=1?k:'',L2:nl>=2?k:'',A1:na>=1?k:'',A2:na>=2?k:''}})});
   return{out,bad}}
-$('bQ').onclick=()=>{const r=parseQuick($('qIn').value,$('eM').value||S.mats[0].id);
+function normSpoken(t){
+  const W={un:1,uno:1,una:1,dos:2,tres:3,cuatro:4,cinco:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20};
+  const n=w=>W[w]||parseInt(w)||1;
+  t=t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/×/g,'x');
+  t=t.replace(/(\d)\s+y medio\b/g,'$1.5').replace(/(\d)\s*(?:punto|coma)\s*(\d)/g,'$1.$2').replace(/(\d),(\d)/g,'$1.$2');
+  const segs=t.split(/\n|;|\.(?!\d)|\bsiguiente\b|\botra pieza\b|\bnueva pieza\b/);
+  const out=[];
+  for(let x of segs){x=x.trim();if(!x)continue;
+    if(/^\s*\d+\s*=\s*[\d.]+\s*x\s*[\d.]+/.test(x)&&!/[a-z]{4,}/.test(x.replace(/\b(x|r|ll?|aa?|p\d+|\d+p|4l|t)\b/g,''))){out.push(x);continue}
+    let codes=[],m;
+    x=x.replace(/\b(?:cuatro|4)\s+lados\b|\btodo enchapad[oa]\b|\benchapad[oa] completa?\b/g,()=>{codes.push('LL','AA');return ' '});
+    x=x.replace(/\b(\w+)\s+(?:cantos?\s+)?(?:en\s+(?:el|los)\s+)?largos?\b/g,(a,w)=>{codes.push(n(w)>=2?'LL':'L');return ' '});
+    x=x.replace(/\b(\w+)\s+(?:cantos?\s+)?(?:en\s+(?:el|los)\s+)?(?:cortos?|anchos?)\b/g,(a,w)=>{codes.push(n(w)>=2?'AA':'A');return ' '});
+    x=x.replace(/\b(\w+)\s+perforacion(?:es)?\b/g,(a,w)=>{codes.push('P'+n(w));return ' '});
+    x=x.replace(/\brigid[oa]s?\b/g,()=>{codes.push('R');return ' '});
+    x=x.replace(/\b(?:flexible|delgado)s?\b/g,' ');
+    x=x.replace(/\bigual(?:\s+a)?\b/g,'=').replace(/\bpor\b/g,'x');
+    x=x.replace(/\b[a-z]+\b/g,w=>W[w]!=null?String(W[w]):w);
+    m=x.match(/(\d+)?\s*(?:piezas?\s*(?:de)?)?\s*=?\s*([\d.]+)\s*x\s*([\d.]+)/);
+    if(!m){out.push(x);continue}
+    const rest=(x.slice(0,m.index)+' '+x.slice(m.index+m[0].length)).split(/\s+/).filter(w=>/^(ll?|aa?|r|p\d+|\d+p|4l|t)$/.test(w)||(w.length>2&&!/^(de|la|el|los|las|con|piezas?|cantos?|canto|en|una?|son|cm)$/.test(w))).map(w=>/^(ll?|aa?|r|p\d+|\d+p|4l|t)$/.test(w)?w.toUpperCase():w).join(' ');
+    out.push(`${m[1]||1}=${m[2]}x${m[3]} ${codes.join(' ')} ${rest}`.trim())}
+  return out.join('\n')}
+$('bQ').onclick=()=>{const r=parseQuick(normSpoken($('qIn').value),$('eM').value||S.mats[0].id);
   if(r.out.length){S.pcs.push(...r.out);changed()}
   $('qMsg').innerHTML=`${r.out.length} piezas agregadas.`+(r.bad.length?` <span class="err">No entendí: ${r.bad.map(esc).join(' · ')}</span>`:'');
   if(!r.bad.length)$('qIn').value=''};
