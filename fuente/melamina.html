@@ -1,0 +1,664 @@
+<title>Cotizador Melamina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool for a carpentry shop, used on a phone at the client's house
+   IDEA the shop's cut sheet: melamine boards with red (rigid) and blue (flexible) edge banding, like the SketchUp plugin
+   PICTURE the piece drawn large with tappable edges; the boards drawn with every cut
+   COLOUR white ground, graphite ink, oak board tone, canto red #c8102e and blue #1565c0, green action
+   TYPE Archivo wide 800 for titles and figures + Archivo for text
+   LAYOUT phone: sticky totals bar, one column, bottom tabs; laptop: same column, 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121314);--ink:light-dark(#17181a,#ececea);--mut:light-dark(#5f6266,#a3a6aa);--line:light-dark(#dcdcd8,#34363a);--card:light-dark(#f4f3ef,#1c1d20);--wood:light-dark(#eadfca,#4a4234);--wood2:light-dark(#d9c9aa,#5b5141);--pc:light-dark(#dfe4fb,#2d3350);--g:light-dark(#c8102e,#ff5a6e);--d:light-dark(#1565c0,#5aa6ff);--ok:light-dark(#1f7a3a,#4cc46e);--okink:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:780px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+.topin{display:flex;align-items:center;gap:12px;padding-block:10px;flex-wrap:wrap}
+.brand{font-weight:800;font-stretch:118%;font-size:19px;letter-spacing:-.02em;line-height:1.05;flex:1}
+.brand small{display:block;font-weight:400;font-stretch:100%;font-size:13px;color:var(--mut);letter-spacing:0}
+.kpis{display:flex;gap:14px}
+.kpi{text-align:right;line-height:1.1}
+.kpi b{display:block;font-stretch:115%;font-size:18px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.g b{color:var(--g)}.kpi.d b{color:var(--d)}
+h1{font-size:clamp(28px,6vw,40px);font-weight:800;font-stretch:120%;letter-spacing:-.02em;line-height:1.05;margin:22px 0 6px}
+h2{font-size:20px;font-weight:800;font-stretch:112%;letter-spacing:-.01em;margin:26px 0 8px}
+p.lead{color:var(--mut);margin:0 0 14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:8px;padding:10px;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--d);outline-offset:1px;border-color:transparent}
+label.ck{display:flex;gap:8px;align-items:center;font-size:15px;min-height:44px}
+label.ck input{width:22px;height:22px;flex:none}
+button,.btn{font:inherit;font-weight:700;font-size:15px;border-radius:9px;border:1.5px solid var(--ink);background:var(--bg);color:var(--ink);padding:10px 14px;min-height:44px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:translateY(1px)}
+button.pri{background:var(--ok);border-color:var(--ok);color:var(--okink)}
+button.dark{background:var(--ink);color:var(--bg)}
+button.ghost{border-color:var(--line)}
+button.sm{min-height:36px;padding:6px 10px;font-size:14px}
+button:disabled{opacity:.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.piecefig{display:flex;justify-content:center;padding:8px 0}
+.piecefig svg{width:100%;max-width:440px;height:auto;touch-action:manipulation}
+.edge{cursor:pointer}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:4px}
+.sw{display:inline-block;width:18px;height:5px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pc{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.pc svg{width:54px;height:54px}
+.pc .nm{font-weight:700;overflow-wrap:anywhere}
+.pc .ds{font-size:14px;color:var(--mut)}
+.pc .ac{display:flex;gap:6px}
+.pc.sel{outline:2px solid var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 6px;border-radius:5px;margin-right:4px;color:#fff}
+.tg{background:var(--g)}.td{background:var(--d)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{background:var(--ink);color:var(--bg);font-weight:700;text-align:left;padding:8px;white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.tot td{font-weight:800;border-bottom:2px solid var(--ink)}
+.big{font-size:clamp(32px,9vw,52px);font-weight:800;font-stretch:118%;letter-spacing:-.02em;line-height:1}
+.board{margin:14px 0 22px}
+.board h3{font-size:16px;margin:0 0 6px;font-weight:700}
+.board svg{width:100%;height:auto;display:block;border:1.5px solid var(--ink)}
+.note{font-size:14px;color:var(--mut)}
+.warn{background:light-dark(#fff3cd,#3a3216);border:1px solid light-dark(#e8cf7a,#6b5a20);padding:10px 12px;border-radius:8px;font-size:15px;margin:10px 0}
+.err{color:var(--g);font-weight:700}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--ink);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs button{background:transparent;border:0;border-radius:0;color:light-dark(#b9bbbe,#4a4c50);flex-direction:column;gap:2px;font-size:13px;min-height:64px;padding:6px 2px}
+nav.tabs button svg{width:24px;height:24px}
+nav.tabs button.on{color:var(--bg);box-shadow:inset 0 3px 0 var(--ok)}
+.measure{position:relative;border:1.5px solid var(--ink);border-radius:8px;overflow:hidden;background:var(--card);touch-action:manipulation}
+.measure canvas{display:block;width:100%;height:auto}
+.mlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.mi{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.mi b{font-variant-numeric:tabular-nums;min-width:80px}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.file{position:relative;overflow:hidden}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+section[hidden]{display:none}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.kpis{gap:10px}.kpi b{font-size:16px}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+
+<header class="top"><div class="wrap topin">
+  <div class="brand">Cotizador Melamina<small id="hdrProj">Proyecto sin nombre</small></div>
+  <div class="kpis">
+    <div class="kpi"><b id="kT">0</b><span>tableros</span></div>
+    <div class="kpi g"><b id="kG">0</b><span>rígido m</span></div>
+    <div class="kpi d"><b id="kD">0</b><span>flexible m</span></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+
+<!-- PIEZAS -->
+<section id="t-piezas">
+  <h1>Piezas y cantos</h1>
+  <p class="lead">Toca cada borde de la pieza para cambiar el canto: sin canto, <b style="color:var(--g)">rígido</b> o <b style="color:var(--d)">flexible</b>.</p>
+  <div class="panel">
+    <div class="piecefig" id="edFig"></div>
+    <div class="legend"><span><i class="sw" style="background:var(--g)"></i>Rígido (G)</span><span><i class="sw" style="background:var(--d)"></i>Flexible (D)</span><span><i class="sw" style="background:var(--line)"></i>Sin canto</span></div>
+    <div class="chips">
+      <button class="sm ghost" data-pre="0000">Sin cantos</button>
+      <button class="sm ghost" data-pre="G000">1 largo rígido</button>
+      <button class="sm ghost" data-pre="GGGG">4 lados rígido</button>
+      <button class="sm ghost" data-pre="DDDD">4 lados flexible</button>
+      <button class="sm ghost" data-pre="GDDD">Frente G, resto D</button>
+    </div>
+    <div class="grid2">
+      <label class="f">Nombre<input id="eN" placeholder="Lateral, puerta, fondo…"></label>
+      <label class="f">Material<select id="eM"></select></label>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <label class="f">Largo (cm)<input id="eL" type="number" inputmode="decimal" step="0.1"></label>
+      <label class="f">Ancho (cm)<input id="eA" type="number" inputmode="decimal" step="0.1"></label>
+      <label class="f">Cantidad<input id="eQ" type="number" inputmode="numeric" min="1" value="1"></label>
+    </div>
+    <label class="f" style="margin-top:10px">Nota (perforaciones, rígido invertir, etc.)<input id="eT" placeholder="2 perforaciones"></label>
+    <label class="ck"><input type="checkbox" id="eV" checked>Respetar veta (el largo va a lo largo de la lámina)</label>
+    <div class="row">
+      <button class="pri" id="bSave">Agregar pieza</button>
+      <button class="ghost" id="bNew" hidden>Cancelar edición</button>
+    </div>
+  </div>
+  <h2>Escribir despiece rápido</h2>
+  <div class="panel">
+    <p class="note" style="margin-top:0">Un renglón por pieza: <b>cantidad = largo x ancho</b>, luego <b>L</b> o <b>LL</b> (cantos largos), <b>A</b> o <b>AA</b> (cantos cortos), <b>R</b> si es rígido (si no, flexible), <b>P2</b> para 2 perforaciones. Lo demás queda como nota.</p>
+    <textarea id="qIn" rows="6" placeholder="4=200x50 L&#10;1=198.5x9 LL&#10;1=177.5x50 L AA&#10;2=38.8x7 LL AA R&#10;1=39.5x16.5 LL AA R P2"></textarea>
+    <div class="row" style="margin-top:10px"><button class="pri" id="bQ">Agregar estas piezas</button><span class="note" id="qMsg"></span></div>
+  </div>
+  <h2 id="pcTitle">Lista de piezas</h2>
+  <div class="list" id="pcList"></div>
+</section>
+
+<!-- FOTO -->
+<section id="t-foto" hidden>
+  <h1>Foto del mueble</h1>
+  <p class="lead">Toma una foto del mueble, de un plano a mano o de una lista de medidas. Claude propone el despiece con cantos, o mides tú sobre la foto.</p>
+  <p class="note">Listas a mano: <b>cantidad = largo x ancho</b>. Rayas debajo del largo = cantos largos (1 o 2), rayas debajo del ancho = cantos cortos, <b>R</b> = rígido (si no, flexible), dos circulitos = 2 perforaciones (queda como nota).</p>
+  <div class="panel">
+    <div class="row">
+      <span class="btn file dark">Tomar o elegir foto<input type="file" id="fIn" accept="image/*" capture="environment" multiple></span>
+      <button class="ghost" id="bClrF" hidden>Quitar fotos</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <div id="aiBox" hidden>
+      <label class="f" style="margin-top:6px">Medidas generales y detalles (ayuda a que salga exacto)
+        <textarea id="aiNote" rows="3" placeholder="Ej: closet 180 ancho x 240 alto x 55 fondo, 4 puertas, 3 cajones, entrepaños. Frentes con canto rígido."></textarea></label>
+      <div class="row" style="margin-top:10px"><button class="pri" id="bAI">Sacar despiece con Claude</button><button class="ghost" id="bAIx" hidden>Detener</button></div>
+      <div id="aiOut"></div>
+    </div>
+    <p class="note" id="aiNo" hidden>La lectura automática con Claude funciona al abrir esta app dentro de Claude (web o app del celular). Puedes medir sobre la foto aquí abajo.</p>
+  </div>
+
+  <h2>Medir sobre la foto</h2>
+  <p class="lead" id="mHelp">1. Toca dos puntos de algo cuya medida conozcas (una puerta, una hoja carta de 27,9 cm, un metro) y escribe la medida.</p>
+  <div class="row" style="margin-bottom:8px">
+    <label class="f" style="width:150px">Medida de referencia (cm)<input id="mRef" type="number" inputmode="decimal" placeholder="27.9"></label>
+    <button class="ghost sm" id="mUndo">Deshacer punto</button>
+    <button class="ghost sm" id="mReset">Reiniciar</button>
+  </div>
+  <div class="measure" id="mBox"><canvas id="mCv" width="800" height="450"></canvas></div>
+  <p class="note">Toma la foto de frente y lo más recta posible; la perspectiva puede dar errores de 1 a 3 cm. Verifica con metro las medidas finales.</p>
+  <div class="mlist" id="mList"></div>
+</section>
+
+<!-- CORTE -->
+<section id="t-corte" hidden>
+  <h1>Plano de corte</h1>
+  <div class="panel">
+    <div class="grid3">
+      <label class="f">Tablero<select id="cB"><option value="183x244">183 × 244 cm</option><option value="183x250">183 × 250 cm</option><option value="215x244">215 × 244 cm</option><option value="122x244">122 × 244 cm</option></select></label>
+      <label class="f">Disco (mm)<input id="cK" type="number" inputmode="decimal" step="0.5"></label>
+      <label class="f">Refilado (mm)<input id="cR" type="number" inputmode="decimal" step="1"></label>
+      <label class="f">Extra canto %<input id="cX" type="number" inputmode="decimal" step="1"></label>
+    </div>
+    <label class="ck"><input type="checkbox" id="cV">Respetar veta</label>
+    <label class="ck"><input type="checkbox" id="cS">Restar espesor de cantos a la medida de corte</label>
+    <label class="ck"><input type="checkbox" id="cM">Cobrar medias y cuartos de lámina</label>
+  </div>
+  <h2>Metros de canto</h2>
+  <div class="scroll"><table id="tCanto"></table></div>
+  <h2>Tableros</h2>
+  <div class="scroll"><table id="tTab"></table></div>
+  <p class="note" id="cInfo"></p>
+  <div id="boards"></div>
+</section>
+
+<!-- PRECIO -->
+<section id="t-precio" hidden>
+  <h1>Presupuesto</h1>
+  <div class="grid2">
+    <label class="f">Cliente<input id="pC" placeholder="Nombre del cliente"></label>
+    <label class="f">Proyecto<input id="pP" placeholder="Closet alcoba principal"></label>
+  </div>
+  <div style="margin:18px 0 6px"><span class="note">Total al cliente</span><div class="big" id="pTot">$0</div><span class="note" id="pSub"></span></div>
+  <div class="scroll"><table id="tPre"></table></div>
+  <h2>Herrajes y otros</h2>
+  <div class="list" id="exList"></div>
+  <div class="row" style="margin-top:8px"><button class="ghost sm" id="bEx">Agregar herraje u otro</button></div>
+  <div class="grid3" style="margin-top:14px">
+    <label class="f">Mano de obra / armado<input id="pMO" type="number" inputmode="numeric"></label>
+    <label class="f">Margen %<input id="pMg" type="number" inputmode="decimal"></label>
+    <label class="f">IVA %<input id="pIva" type="number" inputmode="decimal"></label>
+  </div>
+  <h2>Enviar</h2>
+  <div class="row">
+    <button class="pri" id="bDl">Descargar presupuesto</button>
+    <button class="ghost" id="bCsv">Despiece CSV</button>
+    <button class="ghost" id="bCopy">Copiar texto</button>
+    <a class="btn ghost" id="bWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+  </div>
+  <p class="note" id="sendMsg"></p>
+  <h2>Mis presupuestos</h2>
+  <div class="row"><button class="dark" id="bStore">Guardar este presupuesto</button><button class="ghost" id="bBlank">Nuevo en blanco</button></div>
+  <div class="list" id="saved"></div>
+  <p class="note">Se guardan en este celular. Para pasarlos a otro equipo usa la copia de seguridad en Ajustes.</p>
+</section>
+
+<!-- AJUSTES -->
+<section id="t-ajustes" hidden>
+  <h1>Ajustes y precios</h1>
+  <p class="lead">Precios de ejemplo en pesos colombianos. Cámbialos por los de tu proveedor.</p>
+  <div class="grid2">
+    <label class="f">Nombre de tu empresa<input id="sEmp"></label>
+    <label class="f">Teléfono / contacto<input id="sTel"></label>
+  </div>
+  <h2>Materiales (tableros)</h2>
+  <div class="list" id="matList"></div>
+  <div class="row" style="margin-top:8px"><button class="ghost sm" id="bMat">Agregar material</button></div>
+  <h2>Cantos y servicios</h2>
+  <div class="grid3">
+    <label class="f">Canto rígido $/m<input id="sG" type="number" inputmode="numeric"></label>
+    <label class="f">Canto flexible $/m<input id="sD" type="number" inputmode="numeric"></label>
+    <label class="f">Pegado de canto $/m<input id="sPeg" type="number" inputmode="numeric"></label>
+    <label class="f">Espesor rígido (mm)<input id="sEG" type="number" inputmode="decimal" step="0.1"></label>
+    <label class="f">Espesor flexible (mm)<input id="sED" type="number" inputmode="decimal" step="0.05"></label>
+    <label class="f">Moneda<select id="sCur"><option>COP</option><option>USD</option><option>MXN</option><option>PEN</option><option>CLP</option><option>EUR</option></select></label>
+  </div>
+  <h2>Precio de corte por lámina</h2>
+  <p class="note" style="margin-top:0">Cada lámina se cobra según cuántos cortes lleva (se cuentan en el plano de corte, incluido el refilado).</p>
+  <div class="grid3" id="tiers"></div>
+  <h2>Copia de seguridad</h2>
+  <div class="row">
+    <button class="ghost" id="bBk">Descargar copia</button>
+    <span class="btn file ghost">Restaurar copia<input type="file" id="bkIn" accept=".json,application/json"></span>
+  </div>
+  <p class="note" id="bkMsg"></p>
+</section>
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-t="piezas" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="1"/><path d="M4 3v18" stroke-width="4" stroke="currentColor"/></svg>Piezas</button>
+  <button data-t="foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h4l2-3h6l2 3h4v12H3z"/><circle cx="12" cy="13" r="4"/></svg>Foto</button>
+  <button data-t="corte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18"/><path d="M3 11h11M14 3v18M14 15h7"/></svg>Corte</button>
+  <button data-t="precio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2h9l4 4v16H6z"/><path d="M9 11h7M9 15h7M9 19h4"/></svg>Precio</button>
+  <button data-t="ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Ajustes</button>
+</nav>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const num=(v,d=0)=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:d};
+const fcm=v=>(Math.round(v*10)/10).toLocaleString('es-CO',{maximumFractionDigits:1});
+const fm=v=>(Math.round(v*100)/100).toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=v=>{try{return new Intl.NumberFormat('es-CO',{style:'currency',currency:S.cfg.cur,maximumFractionDigits:S.cfg.cur==='COP'||S.cfg.cur==='CLP'?0:2}).format(v)}catch(e){return '$'+Math.round(v).toLocaleString('es-CO')}};
+const LET=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+
+/* ---------- state ---------- */
+const DEF=()=>{const m1=uid(),m2=uid();return{
+  cfg:{board:'183x244',kerf:4,refil:0,veta:true,extra:5,restar:false,medias:false,espG:2,espD:0.45,cur:'COP',pG:2800,pD:900,pPeg:1200,pCor:6000,tiers:[8000,12000,16000,22000,30000],emp:'',tel:''},
+  mats:[{id:m1,n:'Blanco 15 mm',cal:15,p:215000},{id:m2,n:'Fondo blanco 9 mm',cal:9,p:118000}],
+  pcs:[
+    {id:uid(),n:'Lateral',l:213,a:52.5,q:2,m:m1,v:true,e:{L1:'G',L2:'',A1:'D',A2:''}},
+    {id:uid(),n:'Techo y piso',l:96,a:52.5,q:2,m:m1,v:true,e:{L1:'G',L2:'',A1:'',A2:''}},
+    {id:uid(),n:'Entrepaño',l:96,a:50,q:3,m:m1,v:true,e:{L1:'G',L2:'',A1:'',A2:''}},
+    {id:uid(),n:'Puerta',l:210,a:49.6,q:2,m:m1,v:true,e:{L1:'G',L2:'G',A1:'G',A2:'G'}},
+    {id:uid(),n:'Frente cajón',l:49.6,a:18,q:2,m:m1,v:true,e:{L1:'D',L2:'D',A1:'D',A2:'D'}},
+    {id:uid(),n:'Fondo',l:212,a:98,q:1,m:m2,v:true,e:{L1:'',L2:'',A1:'',A2:''}}],
+  ex:[{id:uid(),n:'Bisagra cierre lento',q:6,p:7500},{id:uid(),n:'Riel cajón 45 cm',q:2,p:24000},{id:uid(),n:'Tubo colgador',q:1,p:18000}],
+  mo:250000,mg:30,iva:0,cli:'',proj:'Closet de ejemplo'}};
+let S;
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+S=load('mel_cur',null)||DEF();
+if(!Array.isArray(S.cfg.tiers))S.cfg.tiers=[8000,12000,16000,22000,30000];
+const TIER=[15,25,35,50];
+const tierIdx=n=>{const i=TIER.findIndex(h=>n<=h);return i<0?4:i};
+const tierLbl=['1 a 15','16 a 25','26 a 35','36 a 50','Más de 50'];
+let saved=load('mel_saved',[]);
+let edit={id:null,e:{L1:'G',L2:'',A1:'',A2:''}};
+let R=null;
+
+/* ---------- tabs ---------- */
+let tab='piezas';
+function go(t){tab=t;document.querySelectorAll('main>section').forEach(s=>s.hidden=s.id!=='t-'+t);document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));window.scrollTo(0,0);if(t==='corte')renderCut();if(t==='foto')drawM()}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.t)};
+
+/* ---------- piece figure ---------- */
+const col=t=>t==='G'?'var(--g)':t==='D'?'var(--d)':'var(--line)';
+function pieceSvg(l,a,e,big){
+  l=l>0?l:100;a=a>0?a:50;
+  const W=big?400:54,H=big?260:54,pad=big?34:6;
+  const s=Math.min((W-2*pad)/a,(H-2*pad)/l);
+  const w=a*s,h=l*s,x=(W-w)/2,y=(H-h)/2,sw=big?9:4;
+  const seg=(k,x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col(e[k])}" stroke-width="${sw}" stroke-linecap="square"/>`+(big?`<line class="edge" data-k="${k}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="34"/>`:'');
+  let t='';
+  if(big){
+    t=`<text x="${W/2}" y="${y-12}" text-anchor="middle" font-size="14" fill="var(--mut)">A1 · ancho ${fcm(a)} cm</text>
+    <text x="${W/2}" y="${y+h+24}" text-anchor="middle" font-size="14" fill="var(--mut)">A2</text>
+    <text x="${x-14}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)" transform="rotate(-90 ${x-14} ${H/2})">L1 · largo ${fcm(l)} cm</text>
+    <text x="${x+w+18}" y="${H/2}" text-anchor="middle" font-size="14" fill="var(--mut)" transform="rotate(-90 ${x+w+18} ${H/2})">L2</text>
+    <path d="M${x+w/2-6} ${y+h/2+20}V${y+h/2-20}m-6 8l6-8 6 8" stroke="var(--wood2)" stroke-width="2" fill="none"/>`;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="gr${big?1:0}" width="6" height="40" patternUnits="userSpaceOnUse"><path d="M3 0v40" stroke="var(--wood2)" stroke-width="1" opacity=".6"/></pattern></defs>
+  <rect x="${x}" y="${y}" width="${w}" height="${h}" fill="var(--wood)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#gr${big?1:0})" opacity="${big?1:.5}"/>
+  ${seg('A1',x,y,x+w,y)}${seg('A2',x,y+h,x+w,y+h)}${seg('L1',x,y,x,y+h)}${seg('L2',x+w,y,x+w,y+h)}${t}</svg>`;
+}
+function drawEd(){$('edFig').innerHTML=pieceSvg(num($('eL').value,100),num($('eA').value,50),edit.e,true)}
+$('edFig').onclick=e=>{const k=e.target.dataset?.k;if(!k)return;const c=edit.e[k];edit.e[k]=c===''?'G':c==='G'?'D':'';drawEd()};
+document.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=b.dataset.pre;['L1','L2','A1','A2'].forEach((k,i)=>edit.e[k]=p[i]==='0'?'':p[i]);drawEd()});
+['eL','eA'].forEach(i=>$(i).oninput=drawEd);
+function matOpts(sel){return S.mats.map(m=>`<option value="${esc(m.id)}"${m.id===sel?' selected':''}>${esc(m.n)}</option>`).join('')}
+function resetEd(){edit={id:null,e:{L1:'G',L2:'',A1:'',A2:''}};$('eN').value='';$('eL').value='';$('eA').value='';$('eQ').value=1;$('eT').value='';$('eV').checked=true;$('bSave').textContent='Agregar pieza';$('bNew').hidden=true;$('eM').innerHTML=matOpts(S.mats[0]?.id);drawEd()}
+$('bNew').onclick=resetEd;
+$('bSave').onclick=()=>{
+  const l=num($('eL').value),a=num($('eA').value);
+  if(!(l>0&&a>0)){$('eL').focus();return}
+  const p={id:edit.id||uid(),n:$('eN').value.trim()||'Pieza',l:Math.max(l,a),a:Math.min(l,a),q:Math.max(1,Math.round(num($('eQ').value,1))),m:$('eM').value,v:$('eV').checked,nt:$('eT').value.trim(),e:{...edit.e}};
+  if(a>l){p.e={L1:edit.e.A1,L2:edit.e.A2,A1:edit.e.L1,A2:edit.e.L2}}
+  const i=S.pcs.findIndex(x=>x.id===p.id);if(i>=0)S.pcs[i]=p;else S.pcs.push(p);
+  resetEd();changed();
+};
+function edgeTxt(e){const c={G:0,D:0};let w=0,L=0;['L1','L2'].forEach(k=>{if(e[k]){L++;c[e[k]]++}});['A1','A2'].forEach(k=>{if(e[k]){w++;c[e[k]]++}});return{w,L,c}}
+function renderPcs(){
+  const tot=S.pcs.reduce((s,p)=>s+p.q,0);
+  $('pcTitle').textContent=`Lista de piezas (${tot})`;
+  $('pcList').innerHTML=S.pcs.length?S.pcs.map((p,i)=>{const m=S.mats.find(x=>x.id===p.m);const t=edgeTxt(p.e);
+    return `<div class="pc${edit.id===p.id?' sel':''}" data-id="${esc(p.id)}">${pieceSvg(p.l,p.a,p.e,false)}
+    <div><div class="nm">${LET(i)} · ${esc(p.n)} <span class="ds">×${p.q}</span></div>
+    <div class="ds">${fcm(p.l)} × ${fcm(p.a)} cm · ${esc(m?m.n:'sin material')}</div>
+    <div class="ds">${t.c.G?`<span class="tag tg">${t.c.G} G</span>`:''}${t.c.D?`<span class="tag td">${t.c.D} D</span>`:''}(${t.w}W-${t.L}L)${p.v?'':' · sin veta'}</div>${p.nt?`<div class="ds">Nota: ${esc(p.nt)}</div>`:''}</div>
+    <div class="ac"><button class="sm ghost" data-a="ed">Editar</button><button class="sm ghost" data-a="cp" aria-label="Duplicar">+1</button><button class="sm ghost" data-a="rm" aria-label="Borrar">✕</button></div></div>`}).join('')
+    :'<p class="note">Aún no hay piezas. Agrégalas arriba o sácalas de una foto.</p>';
+}
+$('pcList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('.pc').dataset.id;const i=S.pcs.findIndex(p=>p.id===id);const p=S.pcs[i];
+  if(b.dataset.a==='rm'){S.pcs.splice(i,1);if(edit.id===id)resetEd();changed()}
+  else if(b.dataset.a==='cp'){S.pcs.splice(i+1,0,{...p,id:uid(),e:{...p.e}});changed()}
+  else{edit={id,e:{...p.e}};$('eN').value=p.n;$('eL').value=p.l;$('eA').value=p.a;$('eQ').value=p.q;$('eT').value=p.nt||'';$('eV').checked=p.v;$('eM').innerHTML=matOpts(p.m);$('bSave').textContent='Guardar cambios';$('bNew').hidden=false;drawEd();renderPcs();window.scrollTo({top:0,behavior:'smooth'})}};
+
+/* ---------- calculation ---------- */
+function packOnce(items,W,H,k){
+  const boards=[];
+  const fit=(b,it)=>{let best=null;
+    for(let fi=0;fi<b.free.length;fi++){const f=b.free[fi];
+      const os=[[it.w,it.h,false]];if(it.rot)os.push([it.h,it.w,true]);
+      for(const [w,h,r] of os){if(w<=f.w+1e-6&&h<=f.h+1e-6){const sc=Math.min(f.w-w,f.h-h);if(!best||sc<best.sc)best={fi,w,h,r,sc}}}}
+    if(!best)return false;
+    const f=b.free.splice(best.fi,1)[0];
+    b.pl.push({...it,x:f.x,y:f.y,pw:best.w,ph:best.h,r:best.r});
+    const ow=Math.min(best.w+k,f.w),oh=Math.min(best.h+k,f.h),rw=f.w-ow,rh=f.h-oh;
+    let a,c;
+    if(rw<rh){a={x:f.x+ow,y:f.y,w:rw,h:oh};c={x:f.x,y:f.y+oh,w:f.w,h:rh}}
+    else{a={x:f.x+ow,y:f.y,w:rw,h:f.h};c={x:f.x,y:f.y+oh,w:ow,h:rh}}
+    if(rw>0.05)b.cuts++;if(rh>0.05)b.cuts++;
+    [a,c].forEach(r=>{if(r.w>0.5&&r.h>0.5)b.free.push(r)});
+    return true};
+  const bad=[];
+  for(const it of items){let ok=false;for(const b of boards){if(fit(b,it)){ok=true;break}}
+    if(!ok){const b={free:[{x:0,y:0,w:W,h:H}],pl:[],cuts:0};if(fit(b,it))boards.push(b);else bad.push(it)}}
+  return{boards,bad};
+}
+function pack(items,W,H,k){
+  const sorts=[(a,b)=>b.w*b.h-a.w*a.h,(a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h),(a,b)=>b.h-a.h||b.w-a.w,(a,b)=>b.w-a.w||b.h-a.h];
+  let best=null;
+  for(const s of sorts){const r=packOnce([...items].sort(s),W,H,k);
+    const last=r.boards.length?r.boards[r.boards.length-1].pl.reduce((t,p)=>t+p.pw*p.ph,0):0;
+    if(!best||r.boards.length<best.boards.length||(r.boards.length===best.boards.length&&last<best.last))best={...r,last}}
+  return best;
+}
+function calc(){
+  const c=S.cfg;const [BW,BH]=c.board.split('x').map(Number);const ref=c.refil/10,k=c.kerf/10;
+  const W=BW-2*ref,H=BH-2*ref,th=t=>t==='G'?c.espG/10:t==='D'?c.espD/10:0;
+  const ex=1+c.extra/100;
+  const cant={};let mG=0,mD=0;const groups={};
+  S.pcs.forEach((p,i)=>{
+    const m=S.mats.find(x=>x.id===p.m)||{id:'-',n:'Sin material',cal:15,p:0};
+    cant[m.id]=cant[m.id]||{m,G:0,D:0};
+    const add=(t,len)=>{if(t){cant[m.id][t]+=len*p.q/100*ex}};
+    add(p.e.L1,p.l);add(p.e.L2,p.l);add(p.e.A1,p.a);add(p.e.A2,p.a);
+    const cl=c.restar?p.l-th(p.e.A1)-th(p.e.A2):p.l, ca=c.restar?p.a-th(p.e.L1)-th(p.e.L2):p.a;
+    groups[m.id]=groups[m.id]||{m,items:[]};
+    for(let j=0;j<p.q;j++)groups[m.id].items.push({key:LET(i),idx:i,n:p.n,nt:p.nt||'',w:ca,h:cl,l:p.l,a:p.a,e:p.e,rot:!(c.veta&&p.v),t:edgeTxt(p.e)});
+  });
+  Object.values(cant).forEach(x=>{mG+=x.G;mD+=x.D});
+  const tabs=[];let nT=0,nCharge=0,bad=[],nCuts=0,cutMoney=0;
+  Object.values(groups).forEach(g=>{
+    const r=pack(g.items,W,H,k);bad=bad.concat(r.bad);
+    const area=g.items.reduce((s,it)=>s+it.w*it.h,0)/1e4;
+    const n=r.boards.length;let charge=n;
+    if(c.medias&&n){const used=r.boards[n-1].pl.reduce((s,p)=>s+p.pw*p.ph,0)/(BW*BH);charge=n-1+Math.min(1,Math.ceil(used*4)/4)}
+    r.boards.forEach(b=>{b.cutsT=b.cuts+(ref>0?4:0);b.cutP=num(c.tiers[tierIdx(b.cutsT)])});
+    const cuts=r.boards.reduce((s,b)=>s+b.cutsT,0),cutP=r.boards.reduce((s,b)=>s+b.cutP,0);
+    tabs.push({m:g.m,n,charge,area,cuts,cutP,apr:n?area/(n*BW*BH/1e4):0,boards:r.boards});nT+=n;nCharge+=charge;nCuts+=cuts;cutMoney+=cutP});
+  // money
+  const c1=tabs.reduce((s,t)=>s+t.charge*t.m.p,0),c2=mG*c.pG+mD*c.pD,c3=(mG+mD)*c.pPeg,c4=cutMoney,c5=S.ex.reduce((s,x)=>s+x.q*x.p,0),c6=num(S.mo);
+  const cost=c1+c2+c3+c4+c5+c6,mgv=cost*S.mg/100,sub=cost+mgv,iv=sub*S.iva/100;
+  return{nCuts,BW,BH,ref,W,H,cant:Object.values(cant),mG,mD,tabs,nT,nCharge,bad,money:{c1,c2,c3,c4,c5,c6,cost,mgv,sub,iv,tot:sub+iv}};
+}
+
+/* ---------- board drawing ---------- */
+function boardSvg(b,R,pxW){
+  const {BW,BH,ref}=R;const s=pxW/BW;const fs=Math.max(4.5,11.5/s),sw=Math.max(.8,3/s);
+  let o=`<svg viewBox="0 0 ${BW} ${BH}" xmlns="http://www.w3.org/2000/svg" style="background:#fff"><defs><pattern id="wst" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5h3" stroke="#c9c9c9" stroke-width=".6"/></pattern></defs><rect width="${BW}" height="${BH}" fill="url(#wst)"/>`;
+  for(const p of b.pl){const x=p.x+ref,y=p.y+ref,w=p.pw,h=p.ph;
+    o+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#dde3fb" stroke="#555" stroke-width="${sw*.35}"/>`;
+    // edges: unrotated → L sides vertical (left/right), A sides horizontal (top/bottom)
+    const E=p.e,C=t=>t==='G'?'#c8102e':'#1565c0',ln=(t,x1,y1,x2,y2)=>t?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${C(t)}" stroke-width="${sw}"/>`:'';
+    const i=sw/2;
+    if(!p.r){o+=ln(E.L1,x+i,y,x+i,y+h)+ln(E.L2,x+w-i,y,x+w-i,y+h)+ln(E.A1,x,y+i,x+w,y+i)+ln(E.A2,x,y+h-i,x+w,y+h-i)}
+    else{o+=ln(E.L1,x,y+i,x+w,y+i)+ln(E.L2,x,y+h-i,x+w,y+h-i)+ln(E.A1,x+i,y,x+i,y+h)+ln(E.A2,x+w-i,y,x+w-i,y+h)}
+    const t1=`${p.key}${p.r?' ↻':''}: (${p.t.w}W-${p.t.L}L)`,t2=`${fcm(p.a)} × ${fcm(p.l)}`,t3=p.nt?p.n+': '+p.nt:p.n;
+    const cw=fs*.56,need=Math.max(t1.length,t2.length)*cw;
+    const vert=need>w-2&&h>w&&need<h-2;
+    const lines=[t1,t2,t3].filter((t,j)=>j<2||(vert?w:h)>fs*4.2);
+    const maxLines=Math.floor(((vert?w:h)-2)/(fs*1.2));
+    if(maxLines<1){continue}
+    const L=lines.slice(0,maxLines);
+    const cx=x+w/2,cy=y+h/2;
+    const tx=L.map((t,j)=>{const room=((vert?h:w)-4)/cw;const tt=t.length>room?t.slice(0,Math.max(1,Math.floor(room)-1))+'…':t;return `<tspan x="${cx}" dy="${j?fs*1.15:-(L.length-1)*fs*.575+fs*.35}">${esc(tt)}</tspan>`}).join('');
+    o+=`<text x="${cx}" y="${cy}" text-anchor="middle" font-size="${fs}" font-family="Archivo,Arial,sans-serif" fill="#222"${vert?` transform="rotate(-90 ${cx} ${cy})"`:''}>${tx}</text>`;
+  }
+  if(ref>0)o+=`<rect x="${ref/2}" y="${ref/2}" width="${BW-ref}" height="${BH-ref}" fill="none" stroke="#999" stroke-dasharray="2 2" stroke-width="${ref}" opacity=".35"/>`;
+  return o+'</svg>';
+}
+function renderCut(){
+  R=R||calc();const c=S.cfg;
+  $('tCanto').innerHTML=`<tr><th>Material</th><th class="n">Rígido (G) m</th><th class="n">Flexible (D) m</th></tr>`+
+    R.cant.map(x=>`<tr><td>${esc(x.m.n)}</td><td class="n" style="color:var(--g)">${fm(x.G)}</td><td class="n" style="color:var(--d)">${fm(x.D)}</td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td class="n" style="color:var(--g);font-size:20px">${fm(R.mG)}</td><td class="n" style="color:var(--d);font-size:20px">${fm(R.mD)}</td></tr>`;
+  $('tTab').innerHTML=`<tr><th>Material</th><th class="n">Cal.</th><th class="n">Enteros</th><th class="n">Cortes</th><th class="n">Área m²</th><th class="n">Aprov.</th></tr>`+
+    R.tabs.map(t=>`<tr><td>${esc(t.m.n)}</td><td class="n">${t.m.cal} mm</td><td class="n"><b>${t.n}</b>${c.medias&&t.charge!==t.n?` <span class="note">(cobra ${fm(t.charge)})</span>`:''}</td><td class="n">${t.cuts}</td><td class="n">${fm(t.area)}</td><td class="n">${(t.apr*100).toFixed(1)} %</td></tr>`).join('')+
+    `<tr class="tot"><td>Total</td><td></td><td class="n" style="font-size:20px">${R.nT}</td><td class="n">${R.nCuts}</td><td></td><td></td></tr>`;
+  $('cInfo').innerHTML=`Tablero ${R.BW} × ${R.BH} cm · disco ${c.kerf} mm · refilado ${c.refil} mm · ${c.veta?'veta respetada (largo a lo largo de los '+R.BH+' cm)':'veta libre'}. ↻ = pieza girada. Extra canto ${c.extra} %.<br>En el dibujo: <b style="color:#c8102e">canto rígido</b> · <b style="color:#1565c0">canto flexible</b> · (W) cantos en el ancho, (L) cantos en el largo.`+
+    (R.bad.length?`<div class="warn"><span class="err">No caben en la lámina:</span> ${R.bad.map(b=>esc(b.key+' '+b.n)).join(', ')}. Revisa medidas o desmarca la veta.</div>`:'');
+  const pxW=Math.min($('boards').clientWidth||360,560);
+  $('boards').innerHTML=R.tabs.map(t=>t.boards.map((b,i)=>{const u=b.pl.reduce((s,p)=>s+p.pw*p.ph,0)/(R.BW*R.BH);
+    return `<div class="board"><h3>${esc(t.m.n)} · Tablero ${i+1} de ${t.n} · aprovechamiento ${(u*100).toFixed(1)} % · ${b.cutsT} cortes (${money(b.cutP)})</h3><div style="max-width:560px">${boardSvg(b,R,pxW)}</div></div>`}).join('')).join('');
+}
+let rz;const ro=new ResizeObserver(()=>{clearTimeout(rz);rz=setTimeout(()=>{if(tab==='corte')renderCut();if(tab==='foto')drawM()},150)});ro.observe(document.body);
+
+/* ---------- price ---------- */
+function renderPrice(){
+  const M=R.money,c=S.cfg;
+  $('pTot').textContent=money(M.tot);
+  $('pSub').textContent=`${R.nT} tableros · ${fm(R.mG)} m rígido · ${fm(R.mD)} m flexible`;
+  const rows=[...R.tabs.map(t=>[`Tablero ${t.m.n}`,`${fm(t.charge)} × ${money(t.m.p)}`,t.charge*t.m.p]),
+    ['Canto rígido',`${fm(R.mG)} m × ${money(c.pG)}`,R.mG*c.pG],['Canto flexible',`${fm(R.mD)} m × ${money(c.pD)}`,R.mD*c.pD],
+    ['Pegado de canto',`${fm(R.mG+R.mD)} m × ${money(c.pPeg)}`,M.c3],['Corte',`${R.nT} lám. · ${R.nCuts} cortes`,M.c4],
+    ['Herrajes y otros','',M.c5],['Mano de obra / armado','',M.c6]];
+  $('tPre').innerHTML=`<tr><th>Concepto</th><th>Detalle</th><th class="n">Valor</th></tr>`+rows.map(r=>`<tr><td>${esc(r[0])}</td><td class="note">${esc(r[1])}</td><td class="n">${money(r[2])}</td></tr>`).join('')+
+   `<tr class="tot"><td>Costo</td><td></td><td class="n">${money(M.cost)}</td></tr><tr><td>Margen ${S.mg} %</td><td></td><td class="n">${money(M.mgv)}</td></tr>`+
+   (S.iva?`<tr><td>IVA ${S.iva} %</td><td></td><td class="n">${money(M.iv)}</td></tr>`:'')+`<tr class="tot"><td>Total</td><td></td><td class="n">${money(M.tot)}</td></tr>`;
+  $('exList').innerHTML=S.ex.map(x=>`<div class="pc" style="grid-template-columns:90px minmax(0,1fr) auto" data-id="${esc(x.id)}"><input data-f="n" style="grid-column:1/-1" value="${esc(x.n)}" aria-label="Concepto"><input data-f="q" type="number" inputmode="numeric" value="${x.q}" aria-label="Cantidad"><input data-f="p" type="number" inputmode="numeric" value="${x.p}" aria-label="Precio unidad"><button class="sm ghost" data-a="rm" aria-label="Borrar">✕</button></div>`).join('');
+  $('bWa').href='https://wa.me/?text='+encodeURIComponent(quoteText());
+  renderSaved();
+}
+$('exList').onchange=e=>{const r=e.target.closest('[data-id]');if(!r||!e.target.dataset.f)return;const x=S.ex.find(z=>z.id===r.dataset.id);const f=e.target.dataset.f;x[f]=f==='n'?e.target.value:num(e.target.value);changed(true)};
+$('exList').onclick=e=>{if(e.target.dataset.a!=='rm')return;const id=e.target.closest('[data-id]').dataset.id;S.ex=S.ex.filter(z=>z.id!==id);changed()};
+$('bEx').onclick=()=>{S.ex.push({id:uid(),n:'',q:1,p:0});changed();setTimeout(()=>{const ins=$('exList').querySelectorAll('input[data-f=n]');ins[ins.length-1]?.focus()},0)};
+[['pC','cli'],['pP','proj']].forEach(([i,k])=>$(i).oninput=()=>{S[k]=$(i).value;$('hdrProj').textContent=S.proj||'Proyecto sin nombre';changed(true,true)});
+[['pMO','mo'],['pMg','mg'],['pIva','iva']].forEach(([i,k])=>$(i).onchange=()=>{S[k]=num($(i).value);changed(true)});
+
+function quoteText(){const M=R.money;const L=[`*Presupuesto${S.cfg.emp?' · '+S.cfg.emp:''}*`,S.proj?`Proyecto: ${S.proj}`:'',S.cli?`Cliente: ${S.cli}`:'',`Fecha: ${today()}`,'',
+  ...R.tabs.map(t=>`• ${t.m.n}: ${fm(t.charge)} lámina(s)`),`• Canto rígido: ${fm(R.mG)} m`,`• Canto flexible: ${fm(R.mD)} m`,
+  ...S.ex.filter(x=>x.n).map(x=>`• ${x.n} × ${x.q}`),'',`*Total: ${money(M.tot)}*`,S.cfg.tel?`Contacto: ${S.cfg.tel}`:''];return L.filter((x,i)=>x!==''||i>3).join('\n')}
+function today(){const d=new Date();return d.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}
+
+/* ---------- downloads ---------- */
+let dlApi=null;
+async function save(filename,data,type){
+  const msg=$('sendMsg');
+  if(dlApi){try{await dlApi.save({filename,data:new Blob([data],{type})});msg.textContent='Listo: '+filename;return}catch(e){if(e&&e.code==='cancelled'||e&&e.code==='declined'){msg.textContent='Descarga cancelada.';return}}}
+  try{const u=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);msg.textContent='Descargado: '+filename}catch(e){msg.textContent='No se pudo descargar aquí.'}
+}
+const slug=s=>(s||'presupuesto').toLowerCase().normalize('NFD').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'').slice(0,40);
+$('bDl').onclick=()=>{
+  const M=R.money,c=S.cfg;
+  const boards=R.tabs.map(t=>t.boards.map((b,i)=>`<div class="bd"><h3>${esc(t.m.n)} · tablero ${i+1} de ${t.n}</h3>${boardSvg(b,R,520)}</div>`).join('')).join('');
+  const pcs=S.pcs.map((p,i)=>{const m=S.mats.find(x=>x.id===p.m);const e=p.e;return `<tr><td>${LET(i)}</td><td>${esc(p.n)}</td><td>${esc(m?m.n:'')}</td><td class=n>${fcm(p.l)}</td><td class=n>${fcm(p.a)}</td><td class=n>${p.q}</td><td>${esc(p.nt||'')}</td><td>${[e.L1,e.L2].map(x=>x||'-').join('')} / ${[e.A1,e.A2].map(x=>x||'-').join('')}</td></tr>`}).join('');
+  const doc=`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Presupuesto ${esc(S.proj)}</title><style>body{font:15px/1.45 Arial,sans-serif;color:#17181a;max-width:780px;margin:24px auto;padding:0 16px}h1{font-size:30px;margin:0}h2{font-size:18px;margin:26px 0 8px;border-bottom:2px solid #17181a}table{border-collapse:collapse;width:100%}th{background:#17181a;color:#fff;text-align:left;padding:6px}td{padding:6px;border-bottom:1px solid #ddd}.n{text-align:right;white-space:nowrap}.tot td{font-weight:bold;border-bottom:2px solid #17181a}.big{font-size:40px;font-weight:800}.bd{page-break-inside:avoid;margin:16px 0}.bd svg{width:100%;max-width:520px;border:1px solid #17181a}.mut{color:#666}@media print{.bd{break-inside:avoid}}</style></head><body>
+  <h1>Presupuesto</h1><p class="mut">${esc(c.emp)}${c.tel?' · '+esc(c.tel):''}<br>${S.proj?'Proyecto: '+esc(S.proj)+'<br>':''}${S.cli?'Cliente: '+esc(S.cli)+'<br>':''}Fecha: ${today()}</p>
+  <p>Total</p><div class="big">${money(M.tot)}</div>
+  <h2>Resumen</h2><table>${$('tPre').innerHTML}</table>
+  ${S.ex.length?`<h2>Herrajes y otros</h2><table><tr><th>Concepto</th><th class=n>Cant.</th><th class=n>Unidad</th><th class=n>Valor</th></tr>${S.ex.map(x=>`<tr><td>${esc(x.n)}</td><td class=n>${x.q}</td><td class=n>${money(x.p)}</td><td class=n>${money(x.q*x.p)}</td></tr>`).join('')}</table>`:''}
+  <h2>Despiece</h2><table><tr><th></th><th>Pieza</th><th>Material</th><th class=n>Largo</th><th class=n>Ancho</th><th class=n>Cant.</th><th>Nota</th><th>Cantos L/A</th></tr>${pcs}</table><p class="mut">Medidas en cm. Cantos: G rígido, D flexible, - sin canto.</p>
+  <h2>Metros de canto</h2><table>${$('tCanto').innerHTML}</table>
+  <h2>Plano de corte</h2><p class="mut">${$('cInfo').textContent}</p>${boards}</body></html>`;
+  save(`presupuesto-${slug(S.proj||S.cli)}.html`,doc,'text/html');
+};
+$('bCsv').onclick=()=>{const rows=[['Letra','Pieza','Material','Largo cm','Ancho cm','Cantidad','Veta','Canto L1','Canto L2','Canto A1','Canto A2','Nota']];
+  S.pcs.forEach((p,i)=>{const m=S.mats.find(x=>x.id===p.m);rows.push([LET(i),p.n,m?m.n:'',p.l,p.a,p.q,p.v?'si':'no',p.e.L1,p.e.L2,p.e.A1,p.e.A2,p.nt||''])});
+  save(`despiece-${slug(S.proj)}.csv`,'﻿'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(';')).join('\n'),'text/csv')};
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText(quoteText());$('sendMsg').textContent='Texto copiado. Pégalo en WhatsApp o correo.'}catch(e){$('sendMsg').textContent='No se pudo copiar en esta vista; usa el botón de WhatsApp.'}};
+
+/* ---------- saved quotes ---------- */
+function renderSaved(){$('saved').innerHTML=saved.length?saved.map((q,i)=>`<div class="pc" style="grid-template-columns:minmax(0,1fr) auto" data-i="${i}"><div><div class="nm">${esc(q.s.proj||'Sin nombre')}</div><div class="ds">${esc(q.s.cli||'')} · ${esc(q.d)} · ${esc(q.t)}</div></div><div class="ac"><button class="sm ghost" data-a="op">Abrir</button><button class="sm ghost" data-a="rm" aria-label="Borrar">✕</button></div></div>`).join(''):'<p class="note">Aún no has guardado presupuestos.</p>'}
+$('bStore').onclick=()=>{const q={id:uid(),d:today(),t:money(R.money.tot),s:JSON.parse(JSON.stringify(S))};const i=saved.findIndex(x=>x.s.proj===S.proj&&x.s.cli===S.cli);if(i>=0)saved[i]=q;else saved.unshift(q);store('mel_saved',saved);renderSaved();$('sendMsg').textContent='Guardado.'};
+$('saved').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('[data-i]').dataset.i;
+  if(b.dataset.a==='rm'){if(b.dataset.c){saved.splice(i,1);store('mel_saved',saved);renderSaved()}else{b.dataset.c=1;b.textContent='¿Borrar?'}}
+  else{const cfgKeep=S.cfg,matsKeep=S.mats;S=JSON.parse(JSON.stringify(saved[i].s));S.cfg=cfgKeep;S.mats=S.mats.length?S.mats:matsKeep;fill();resetEd();changed();go('piezas')}};
+$('bBlank').onclick=()=>{if(!$('bBlank').dataset.c){$('bBlank').dataset.c=1;$('bBlank').textContent='¿Seguro? Toca otra vez';return}delete $('bBlank').dataset.c;$('bBlank').textContent='Nuevo en blanco';S={...S,pcs:[],ex:[],cli:'',proj:'',mo:0};fill();resetEd();changed();go('piezas')};
+
+/* ---------- settings ---------- */
+function renderMats(){$('matList').innerHTML=S.mats.map(m=>`<div class="pc" style="grid-template-columns:90px minmax(0,1fr) auto" data-id="${esc(m.id)}"><input data-f="n" style="grid-column:1/-1" value="${esc(m.n)}" aria-label="Material"><input data-f="cal" type="number" inputmode="numeric" value="${m.cal}" aria-label="Calibre mm"><input data-f="p" type="number" inputmode="numeric" value="${m.p}" aria-label="Precio lámina"><button class="sm ghost" data-a="rm" aria-label="Borrar">✕</button></div>`).join('')+'<p class="note">Nombre, calibre en mm y precio por lámina</p>'}
+$('matList').onchange=e=>{const r=e.target.closest('[data-id]');if(!r||!e.target.dataset.f)return;const m=S.mats.find(z=>z.id===r.dataset.id);const f=e.target.dataset.f;m[f]=f==='n'?e.target.value:num(e.target.value);resetEd();changed(true)};
+$('matList').onclick=e=>{if(e.target.dataset.a!=='rm'||S.mats.length<2)return;const id=e.target.closest('[data-id]').dataset.id;S.mats=S.mats.filter(z=>z.id!==id);S.pcs.forEach(p=>{if(p.m===id)p.m=S.mats[0].id});resetEd();changed()};
+$('bMat').onclick=()=>{S.mats.push({id:uid(),n:'Nuevo color 15 mm',cal:15,p:0});resetEd();changed()};
+const CF=[['cK','kerf'],['cR','refil'],['cX','extra'],['sG','pG'],['sD','pD'],['sPeg','pPeg'],['sEG','espG'],['sED','espD']];
+CF.forEach(([i,k])=>$(i).onchange=()=>{S.cfg[k]=num($(i).value);changed(true)});
+[['cV','veta'],['cS','restar'],['cM','medias']].forEach(([i,k])=>$(i).onchange=()=>{S.cfg[k]=$(i).checked;changed(true)});
+$('cB').onchange=()=>{S.cfg.board=$('cB').value;changed(true)};
+$('sCur').onchange=()=>{S.cfg.cur=$('sCur').value;changed(true)};
+[['sEmp','emp'],['sTel','tel']].forEach(([i,k])=>$(i).oninput=()=>{S.cfg[k]=$(i).value;changed(true,true)});
+$('bBk').onclick=()=>{save('cotizador-melamina-copia.json',JSON.stringify({cur:S,saved},null,1),'application/json');$('bkMsg').textContent=$('sendMsg').textContent};
+$('bkIn').onchange=async()=>{const f=$('bkIn').files[0];if(!f)return;try{const j=JSON.parse(await f.text());if(j.cur&&Array.isArray(j.cur.pcs)){S=j.cur;saved=Array.isArray(j.saved)?j.saved:saved;store('mel_saved',saved);fill();resetEd();changed();$('bkMsg').textContent='Copia restaurada.'}else throw 0}catch(e){$('bkMsg').textContent='Ese archivo no es una copia válida.'}$('bkIn').value=''};
+
+function fill(){const c=S.cfg;CF.forEach(([i,k])=>$(i).value=c[k]);$('cV').checked=c.veta;$('cS').checked=c.restar;$('cM').checked=c.medias;$('cB').value=c.board;$('sCur').value=c.cur;$('sEmp').value=c.emp||'';$('tiers').innerHTML=tierLbl.map((l,i)=>`<label class="f">${l} cortes $<input data-t="${i}" type="number" inputmode="numeric" value="${num(c.tiers[i])}"></label>`).join('');$('sTel').value=c.tel||'';
+  $('pC').value=S.cli||'';$('pP').value=S.proj||'';$('pMO').value=S.mo;$('pMg').value=S.mg;$('pIva').value=S.iva;$('hdrProj').textContent=S.proj||'Proyecto sin nombre'}
+
+function changed(keepPcs,light){
+  R=calc();store('mel_cur',S);
+  $('kT').textContent=R.nT;$('kG').textContent=fm(R.mG);$('kD').textContent=fm(R.mD);
+  if(!keepPcs)renderPcs();
+  if(!light){renderPrice();renderMats()}else{$('bWa').href='https://wa.me/?text='+encodeURIComponent(quoteText())}
+  if(tab==='corte')renderCut();
+}
+
+/* ---------- photos + AI ---------- */
+let photos=[],sample=null,ctl=null,aiPieces=[];
+async function shrink(file,max=1600){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+    const s=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight));const cv=document.createElement('canvas');cv.width=Math.round(img.naturalWidth*s);cv.height=Math.round(img.naturalHeight*s);
+    cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+    const blob=await new Promise(ok=>cv.toBlob(ok,'image/jpeg',.85));return{blob,img:cv}}
+  finally{URL.revokeObjectURL(url)}
+}
+$('fIn').onchange=async()=>{const fs=[...$('fIn').files];$('fIn').value='';
+  for(const f of fs){try{photos.push(await shrink(f))}catch(e){}}
+  photos=photos.slice(-4);renderThumbs();if(photos.length){mImg=photos[photos.length-1].img;mPts=[];mCal=null;drawM()}};
+$('bClrF').onclick=()=>{photos=[];mImg=null;mPts=[];mCal=null;renderThumbs();drawM()};
+function renderThumbs(){$('thumbs').innerHTML='';photos.forEach((p,i)=>{const im=document.createElement('img');im.src=p.img.toDataURL('image/jpeg',.6);im.alt='Foto '+(i+1);im.onclick=()=>{mImg=p.img;mPts=[];mCal=null;drawM()};$('thumbs').append(im)});$('bClrF').hidden=!photos.length;$('aiBox').hidden=!(sample&&photos.length)}
+$('bAIx').onclick=()=>ctl?.abort();
+$('bAI').onclick=async()=>{
+  if(!sample)return;const out=$('aiOut');
+  ctl=new AbortController();$('bAI').disabled=true;$('bAIx').hidden=false;out.innerHTML='<p class="note">Pensando… puede tardar hasta un minuto.</p>';
+  const mats=S.mats.map(m=>m.n).join(' | ');
+  const prompt=`Eres un carpintero experto en muebles de melamina (tableros de 15 mm, láminas de ${S.cfg.board.replace('x',' x ')} cm). Mira la(s) foto(s) adjunta(s) y saca el despiece completo para cotizar.
+Notas del usuario: ${$('aiNote').value.trim()||'(sin notas)'}
+Materiales disponibles: ${mats}
+
+Reglas:
+- Si la foto es un plano, croquis o lista con medidas escritas, usa esas medidas exactamente.
+- NOTACIÓN DEL TALLER para listas escritas a mano, cada renglón es "cantidad = largo x ancho" (ej. "2 = 183 x 8" son 2 piezas de 183 de largo por 8 de ancho; el largo va en el sentido de la veta).
+  * Rayas DEBAJO del número del largo: 1 raya = canto en 1 lado largo (L1), 2 rayas = canto en los 2 lados largos (L1 y L2).
+  * Rayas DEBAJO del número del ancho: 1 raya = canto en 1 lado corto (A1), 2 rayas = en los 2 cortos (A1 y A2).
+  * 2 rayas en el largo y 2 rayas en el ancho = enchapada por los 4 lados. Sin rayas = sin canto en ese sentido.
+  * Fíjate bien a qué número pertenece cada raya: van justo debajo del número, no encima del renglón siguiente.
+  * Si el renglón dice "R" (rígido), los cantos de esa pieza son "G". Si no dice R, los cantos marcados son flexibles "D". Si hay una R al margen con una llave o corchete, aplica a los renglones que abarca; si no es claro, dilo en "nota".
+  * Dos circulitos al frente del renglón = 2 perforaciones: escríbelo en "nota" (ej. "2 perforaciones"). Cualquier otra anotación del renglón también va en "nota".
+  * Si no hay nombre, usa "Pieza" seguido de la medida.
+- Si es un mueble real, estima con las medidas generales que dio el usuario, descontando espesores de 1,5 cm. Si no dio medidas, estima con proporciones estándar y dilo en notas.
+- Medidas en cm. "largo" es el lado mayor (sentido de la veta), "ancho" el menor.
+- Cantos: L1 y L2 son los dos lados largos, A1 y A2 los dos lados cortos. Valor "G" = canto rígido (grueso, para frentes visibles y puertas), "D" = canto flexible/delgado (bordes poco vistos), "" = sin canto (bordes ocultos, fondos).
+- Agrupa piezas iguales con "cantidad".
+- "material": nombre exacto de la lista, o "" si no sabes.
+
+Responde SOLO con JSON con esta forma:
+{"mueble":"descripción corta","piezas":[{"nombre":"Lateral","largo":213,"ancho":52.5,"cantidad":2,"material":"","cantos":{"L1":"G","L2":"","A1":"D","A2":""},"nota":""}],"notas":"supuestos y qué conviene verificar con metro"}`;
+  try{
+    const j=await sample.json(prompt,{images:photos.map(p=>p.blob),signal:ctl.signal});
+    const okE=v=>v==='G'||v==='D'?v:'';
+    aiPieces=(j&&Array.isArray(j.piezas)?j.piezas:[]).map(p=>{let l=num(p.largo),a=num(p.ancho);const e=p.cantos||{};let E={L1:okE(e.L1),L2:okE(e.L2),A1:okE(e.A1),A2:okE(e.A2)};if(a>l){[l,a]=[a,l];E={L1:E.A1,L2:E.A2,A1:E.L1,A2:E.L2}}
+      const m=S.mats.find(x=>x.n.toLowerCase()===String(p.material||'').toLowerCase())||S.mats[0];
+      return{id:uid(),n:String(p.nombre||'Pieza').slice(0,60),l,a,q:Math.max(1,Math.round(num(p.cantidad,1))),m:m.id,v:true,nt:String(p.nota||'').slice(0,80),e:E,ok:true}}).filter(p=>p.l>0&&p.a>0);
+    if(!aiPieces.length){out.innerHTML='<p class="err">No salieron piezas. Prueba con otra foto o agrega medidas en las notas.</p>';return}
+    out.innerHTML=`<h2>${esc(j.mueble||'Despiece propuesto')}</h2>${j.notas?`<div class="warn">${esc(j.notas)}</div>`:''}<div class="list">${aiPieces.map((p,i)=>`<label class="pc" style="grid-template-columns:28px 54px minmax(0,1fr)"><input type="checkbox" data-i="${i}" checked style="width:22px;height:22px">${pieceSvg(p.l,p.a,p.e,false)}<div><div class="nm">${esc(p.n)} <span class="ds">×${p.q}</span></div><div class="ds">${fcm(p.l)} × ${fcm(p.a)} cm · (${edgeTxt(p.e).w}W-${edgeTxt(p.e).L}L) ${edgeTxt(p.e).c.G?'rígido':edgeTxt(p.e).c.D?'flexible':'sin canto'}</div>${p.nt?`<div class="ds">Nota: ${esc(p.nt)}</div>`:''}</div></label>`).join('')}</div>
+      <div class="row" style="margin-top:10px"><button class="pri" id="bAIadd">Agregar piezas marcadas</button></div>`;
+    out.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>aiPieces[c.dataset.i].ok=c.checked);
+    $('bAIadd').onclick=()=>{const add=aiPieces.filter(p=>p.ok).map(({ok,...p})=>p);S.pcs.push(...add);if(j.mueble&&!S.proj){S.proj=j.mueble;fill()}changed();out.innerHTML=`<p class="note">${add.length} piezas agregadas. Revísalas en Piezas.</p>`;go('piezas')};
+  }catch(e){const code=e&&e.code;out.innerHTML=`<p class="err">${code==='cancelled'?'Detenido.':code==='not_granted'?'No se dio permiso para usar Claude.':code==='rate_limited'?'Demasiadas consultas seguidas; espera un momento.':'No se pudo leer la respuesta. Intenta otra vez o agrega más detalles.'}</p>`}
+  finally{$('bAI').disabled=false;$('bAIx').hidden=true}
+};
+
+/* ---------- measure on photo ---------- */
+let mImg=null,mPts=[],mCal=null,meas=[];
+const cv=$('mCv'),cx=cv.getContext('2d');
+function drawM(){
+  const bw=$('mBox').clientWidth||360;
+  if(!mImg){cv.width=bw*2;cv.height=Math.round(bw*.56)*2;cx.fillStyle=getComputedStyle(document.body).getPropertyValue('background-color');cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle=getComputedStyle($('mHelp')).color;cx.font='28px Archivo,sans-serif';cx.textAlign='center';cx.fillText('Toma una foto arriba para medir',cv.width/2,cv.height/2);return}
+  cv.width=mImg.width;cv.height=mImg.height;cx.drawImage(mImg,0,0);
+  const u=mImg.width/bw;
+  const seg=(a,b,colr,txt)=>{cx.strokeStyle=colr;cx.lineWidth=3*u;cx.beginPath();cx.moveTo(a.x,a.y);cx.lineTo(b.x,b.y);cx.stroke();[a,b].forEach(p=>{cx.beginPath();cx.arc(p.x,p.y,5*u,0,7);cx.fillStyle=colr;cx.fill()});
+    if(txt){cx.font=`700 ${15*u}px Archivo,sans-serif`;const mx=(a.x+b.x)/2,my=(a.y+b.y)/2;const tw=cx.measureText(txt).width;cx.fillStyle='rgba(0,0,0,.75)';cx.fillRect(mx-tw/2-5*u,my-12*u,tw+10*u,22*u);cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(txt,mx,my+4*u)}};
+  if(mCal)seg(mCal.a,mCal.b,'#1f7a3a',fcm(mCal.cm)+' cm ref');
+  meas.filter(m=>m.img===mImg).forEach((m,i)=>seg(m.a,m.b,'#c8102e',fcm(m.cm)+' cm'));
+  if(mPts.length===1){cx.beginPath();cx.arc(mPts[0].x,mPts[0].y,6*u,0,7);cx.fillStyle=mCal?'#c8102e':'#1f7a3a';cx.fill()}
+  $('mHelp').textContent=mCal?'2. Toca dos puntos para medir cada borde. Cada medida aparece abajo para pasarla a una pieza.':'1. Toca dos puntos de algo cuya medida conozcas (una puerta, una hoja carta de 27,9 cm, un metro) y escribe la medida.';
+}
+cv.onclick=e=>{if(!mImg)return;const r=cv.getBoundingClientRect();const p={x:(e.clientX-r.left)*cv.width/r.width,y:(e.clientY-r.top)*cv.height/r.height};mPts.push(p);
+  if(mPts.length===2){const [a,b]=mPts;mPts=[];const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(!mCal){const ref=num($('mRef').value);if(!(ref>0)){$('mRef').focus();$('mHelp').textContent='Escribe primero la medida de referencia en cm y vuelve a tocar los dos puntos.';drawM();return}mCal={a,b,cm:ref,pxcm:d/ref}}
+    else meas.push({a,b,img:mImg,cm:d/mCal.pxcm})}
+  drawM();renderMeas()};
+$('mRef').onchange=()=>{if(mCal){const ref=num($('mRef').value);if(ref>0){mCal.pxcm=Math.hypot(mCal.a.x-mCal.b.x,mCal.a.y-mCal.b.y)/ref;mCal.cm=ref;meas.forEach(m=>m.cm=Math.hypot(m.a.x-m.b.x,m.a.y-m.b.y)/mCal.pxcm);drawM();renderMeas()}}};
+$('mUndo').onclick=()=>{if(mPts.length)mPts=[];else if(meas.length)meas.pop();else mCal=null;drawM();renderMeas()};
+$('mReset').onclick=()=>{mPts=[];mCal=null;meas=[];drawM();renderMeas()};
+function renderMeas(){$('mList').innerHTML=meas.map((m,i)=>`<div class="mi"><b>${fcm(m.cm)} cm</b><button class="sm ghost" data-i="${i}" data-to="eL">Usar como largo</button><button class="sm ghost" data-i="${i}" data-to="eA">Usar como ancho</button></div>`).join('')}
+$('mList').onclick=e=>{const b=e.target.closest('button');if(!b)return;$(b.dataset.to).value=Math.round(meas[b.dataset.i].cm*10)/10;drawEd();b.textContent='✓ Pasado a la pieza'};
+
+$('tiers').onchange=e=>{const i=e.target.dataset.t;if(i==null)return;S.cfg.tiers[+i]=num(e.target.value);changed(true)};
+function parseQuick(txt,mat){const out=[],bad=[];
+  txt.split(/\n+/).forEach(line=>{const L0=line.trim();if(!L0)return;
+    const m=L0.match(/^(\d+)\s*[=:\-]?\s*([\d]+(?:[.,]\d+)?)\s*[x×*X]\s*([\d]+(?:[.,]\d+)?)(.*)$/);
+    if(!m){bad.push(L0);return}
+    let q=+m[1],l=num(m[2]),a=num(m[3]);const notes=[];let nl=0,na=0,rig=false;
+    m[4].trim().split(/\s+/).filter(Boolean).forEach(t=>{const T=t.toUpperCase();
+      if(/^L{1,2}$/.test(T))nl=Math.max(nl,T.length);
+      else if(/^A{1,2}$/.test(T))na=Math.max(na,T.length);
+      else if(T==='4L'||T==='4LADOS'||T==='T'){nl=2;na=2}
+      else if(T==='R'||T==='RIGIDO'||T==='RÍGIDO')rig=true;
+      else if(/^P\d+$/.test(T))notes.push(T.slice(1)+' perforaciones');
+      else if(/^\d+P$/.test(T))notes.push(T.slice(0,-1)+' perforaciones');
+      else notes.push(t)});
+    if(a>l){[l,a]=[a,l];[nl,na]=[na,nl]}
+    const k=rig?'G':'D';
+    out.push({id:uid(),n:'Pieza '+fcm(l)+'×'+fcm(a),l,a,q:Math.max(1,q),m:mat,v:true,nt:notes.join(' '),e:{L1:nl>=1?k:'',L2:nl>=2?k:'',A1:na>=1?k:'',A2:na>=2?k:''}})});
+  return{out,bad}}
+$('bQ').onclick=()=>{const r=parseQuick($('qIn').value,$('eM').value||S.mats[0].id);
+  if(r.out.length){S.pcs.push(...r.out);changed()}
+  $('qMsg').innerHTML=`${r.out.length} piezas agregadas.`+(r.bad.length?` <span class="err">No entendí: ${r.bad.map(esc).join(' · ')}</span>`:'');
+  if(!r.bad.length)$('qIn').value=''};
+/* ---------- boot ---------- */
+fill();resetEd();changed();drawM();
+(async()=>{
+  const C=window.claude;if(!C||!C.use){$('aiNo').hidden=false;return}
+  try{dlApi=await C.use('downloads')}catch(e){}
+  try{const s=await C.use('sample');if(s){const lim=await s.limits().catch(()=>null);if(lim&&lim.images){sample=s}}}catch(e){}
+  $('aiNo').hidden=!!sample;renderThumbs();
+})();
+}
+</script>
